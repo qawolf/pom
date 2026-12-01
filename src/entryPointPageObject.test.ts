@@ -198,6 +198,80 @@ describe("[CI] EntryPointPageObject browser lifecycle", () => {
   });
 });
 
+type UrlVariables = {
+  DEFAULT_URL: string | undefined;
+  URL: string | undefined;
+};
+
+function setUrlVariables(variables: UrlVariables): void {
+  for (const [name, value] of Object.entries(variables)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+}
+
+async function urlOpenedByGoto(
+  variables: UrlVariables,
+  url: string | undefined,
+): Promise<string | undefined> {
+  const goto = jest
+    .fn<(url: string) => Promise<null>>()
+    .mockResolvedValue(null);
+  const entry = new PlainEntry({ goto } as unknown as Page);
+  const previous = {
+    DEFAULT_URL: process.env.DEFAULT_URL,
+    URL: process.env.URL,
+  };
+  setUrlVariables(variables);
+  try {
+    await entry.goto(url);
+  } finally {
+    setUrlVariables(previous);
+  }
+  return goto.mock.calls[0]?.[0];
+}
+
+describe("[CI] EntryPointPageObject goto", () => {
+  it("opens the deployment a run tests over the environment's default", async () => {
+    const opened = await urlOpenedByGoto(
+      {
+        DEFAULT_URL: "https://app.example.com",
+        URL: "https://pr-7.example.com",
+      },
+      undefined,
+    );
+
+    expect(opened).toBe("https://pr-7.example.com");
+  });
+
+  it("opens DEFAULT_URL when no deployment is set", async () => {
+    const opened = await urlOpenedByGoto(
+      { DEFAULT_URL: "https://app.example.com", URL: undefined },
+      undefined,
+    );
+
+    expect(opened).toBe("https://app.example.com");
+  });
+
+  it("opens the URL it is given over both variables", async () => {
+    const opened = await urlOpenedByGoto(
+      {
+        DEFAULT_URL: "https://app.example.com",
+        URL: "https://pr-7.example.com",
+      },
+      "https://app.example.com/settings",
+    );
+
+    expect(opened).toBe("https://app.example.com/settings");
+  });
+
+  it("rejects when no URL is given and neither variable is set", async () => {
+    await expect(
+      urlOpenedByGoto({ DEFAULT_URL: undefined, URL: undefined }, undefined),
+    ).rejects.toThrow("neither the URL nor the DEFAULT_URL");
+  });
+});
+
 describe("[CI] EntryPointPageObject browser launch", () => {
   it("accepts and forwards every Figma entry-point launch option", async () => {
     makeFakeContext();
