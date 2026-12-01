@@ -243,7 +243,7 @@ Wolf run, including:
 | Variable                                                                   | Purpose                                                         |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `QAW_TOKEN`                                                                | Auth token for QA Wolf platform API calls (`callPlatformAPI`).  |
-| `DEFAULT_URL`                                                              | Default URL used by `EntryPointPageObject.goto()`.              |
+| `URL`, `DEFAULT_URL`                                                       | Default URL used by `EntryPointPageObject.goto()`, `URL` first. |
 | `AUTH_USERNAME`, `AUTH_PASSWORD`                                           | Optional HTTP basic-auth credentials applied at browser launch. |
 | `QAWOLF_RUN_ID`, `QAWOLF_SUITE_ID`, `QAWOLF_TEAM_ID`, `QAWOLF_WORKFLOW_ID` | Run metadata attached to cleanup failure reports.               |
 

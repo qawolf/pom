@@ -252,18 +252,19 @@ export abstract class EntryPointPageObject extends BasePageObject {
   }
 
   /**
-   * Navigate to a URL (defaults to DEFAULT_URL from .env). Accepts Playwright's
-   * `page.goto` options; `waitUntil: "domcontentloaded"` and `timeout: 60000`
-   * are the defaults, overridable per call.
+   * Navigate to a URL (defaults to URL, the deployment a QA Wolf run tests,
+   * then DEFAULT_URL). Accepts Playwright's `page.goto` options;
+   * `waitUntil: "domcontentloaded"` and `timeout: 60000` are the defaults,
+   * overridable per call.
    */
   async goto(
     url?: string,
     options?: Parameters<Page["goto"]>[1],
   ): Promise<void> {
-    const targetUrl = url || process.env.DEFAULT_URL;
+    const targetUrl = url || process.env.URL || process.env.DEFAULT_URL;
     if (!targetUrl) {
       throw Error(
-        "No URL provided and no DEFAULT_URL environment variable is set",
+        "No URL provided and neither the URL nor the DEFAULT_URL environment variable is set",
       );
     }
     await this.page.goto(targetUrl, {
